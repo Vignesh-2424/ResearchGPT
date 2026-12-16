@@ -1,0 +1,15 @@
+pymupdf
+sentence-transformers
+faiss-cpu
+fastapi
+uvicorn[standard]
+python-multipart
+streamlit
+requests
+python-dotenv
+transformers
+torch
+keybert
+pytest
+arxiv
+tqdm
