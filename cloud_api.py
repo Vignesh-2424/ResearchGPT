@@ -209,7 +209,7 @@ Important rules:
 """
 
         response = client.models.generate_content(
-            model="gemini-flash-lite-latest",
+            model="gemini-3.5-flash-lite",
             contents=prompt
         )
 
