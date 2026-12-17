@@ -227,6 +227,12 @@ http://localhost:8000/docs
 - Expanded literature review assistance.
 - Improved scalability and paper collection management.
 
+## 🚀 Live Demo
+
+**Try ResearchGPT here:** [https://research-gpt-lac.vercel.app/](https://research-gpt-lac.vercel.app/)
+
+Explore ResearchGPT, an AI-powered research assistant that discovers academic papers and answers research questions using Google Gemini.
+
 ## Author
 
 **R. S. Vignesh**
