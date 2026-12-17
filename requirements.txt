@@ -13,3 +13,6 @@ keybert
 pytest
 arxiv
 tqdm
+rank-bm25
+google-genai
+numpy

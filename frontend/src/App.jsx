@@ -17,7 +17,11 @@ import {
 } from "lucide-react";
 import "./App.css";
 
-const API_URL = "http://127.0.0.1:8000";
+// Uses the deployed backend URL when available.
+// Otherwise, uses your local backend.
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000"
+).replace(/\/$/, "");
 
 const exampleTopics = [
   "Artificial Intelligence",
@@ -48,7 +52,11 @@ function App() {
   async function fetchTopics() {
     try {
       const response = await fetch(`${API_URL}/api/topics`);
-      if (!response.ok) throw new Error("Could not load collections.");
+
+      if (!response.ok) {
+        throw new Error("Could not load collections.");
+      }
+
       const data = await response.json();
       setTopics(data.topics || []);
     } catch (err) {
@@ -85,7 +93,9 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/api/discover`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           topic: cleanTopic,
           max_papers: 80,
@@ -100,9 +110,12 @@ function App() {
 
       setDiscoveryResult(data);
       setSelectedTopic(cleanTopic);
+
       await fetchTopics();
     } catch (err) {
-      setError(err.message || "Unable to discover papers. Please try again.");
+      setError(
+        err.message || "Unable to discover papers. Please try again."
+      );
     } finally {
       setDiscovering(false);
     }
@@ -112,7 +125,9 @@ function App() {
     if (event) event.preventDefault();
 
     if (!selectedTopic) {
-      setError("Please search for a research topic and select a collection first.");
+      setError(
+        "Please search for a research topic and select a collection first."
+      );
       return;
     }
 
@@ -130,7 +145,9 @@ function App() {
     try {
       const response = await fetch(`${API_URL}/api/ask`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           topic: selectedTopic,
           question: question.trim(),
@@ -147,7 +164,9 @@ function App() {
       setAnswer(data.answer || "");
       setSources(data.sources || []);
     } catch (err) {
-      setError(err.message || "Something went wrong. Please try again.");
+      setError(
+        err.message || "Something went wrong. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -155,6 +174,7 @@ function App() {
 
   function handleTopicKeyDown(event) {
     if (event.key === "Enter") {
+      event.preventDefault();
       handleDiscover(event);
     }
   }
@@ -167,7 +187,10 @@ function App() {
           <span className="brand-icon">
             <BrainCircuit size={25} />
           </span>
-          <span>Research<span className="brand-highlight">GPT</span></span>
+
+          <span>
+            Research<span className="brand-highlight">GPT</span>
+          </span>
         </a>
 
         <div className="nav-links">
@@ -239,12 +262,15 @@ function App() {
 
           <div className="topic-suggestions">
             <span>Popular topics:</span>
+
             {exampleTopics.map((item) => (
               <button
                 type="button"
                 key={item}
                 onClick={() => selectTopic(item)}
-                className={topic === item ? "suggestion active" : "suggestion"}
+                className={
+                  topic === item ? "suggestion active" : "suggestion"
+                }
               >
                 {item}
               </button>
@@ -265,7 +291,11 @@ function App() {
       {error && (
         <div className="error-message">
           <span>{error}</span>
-          <button onClick={() => setError("")} aria-label="Dismiss error">
+
+          <button
+            onClick={() => setError("")}
+            aria-label="Dismiss error"
+          >
             ×
           </button>
         </div>
@@ -277,12 +307,14 @@ function App() {
           <div className="success-icon">
             <BookOpen size={23} />
           </div>
+
           <div>
             <h3>Research collection created!</h3>
+
             <p>
               {discoveryResult.topic || selectedTopic} is ready.
-              {discoveryResult.paper_count != null &&
-                ` ${discoveryResult.paper_count} papers discovered.`}
+              {discoveryResult.total_papers != null &&
+                ` ${discoveryResult.total_papers} papers discovered.`}
             </p>
           </div>
         </section>
@@ -292,9 +324,15 @@ function App() {
       <section className="content-section" id="collections">
         <div className="section-heading">
           <div>
-            <div className="section-eyebrow">YOUR RESEARCH LIBRARY</div>
+            <div className="section-eyebrow">
+              YOUR RESEARCH LIBRARY
+            </div>
+
             <h2>Research Collections</h2>
-            <p>Continue exploring your previously indexed research topics.</p>
+
+            <p>
+              Continue exploring your previously indexed research topics.
+            </p>
           </div>
 
           <button
@@ -310,10 +348,14 @@ function App() {
           <div className="collection-grid">
             {topics.map((item, index) => {
               const collectionTopic =
-                typeof item === "string" ? item : item.topic || item.name;
+                typeof item === "string"
+                  ? item
+                  : item.topic || item.name;
 
               const paperCount =
-                typeof item === "object" ? item.paper_count : null;
+                typeof item === "object"
+                  ? item.total_papers
+                  : null;
 
               return (
                 <button
@@ -329,15 +371,21 @@ function App() {
                   <div className="collection-icon">
                     <Layers3 size={21} />
                   </div>
+
                   <div className="collection-info">
                     <h3>{collectionTopic}</h3>
+
                     <p>
                       {paperCount != null
                         ? `${paperCount} research papers`
                         : "Research collection"}
                     </p>
                   </div>
-                  <ArrowRight size={18} className="collection-arrow" />
+
+                  <ArrowRight
+                    size={18}
+                    className="collection-arrow"
+                  />
                 </button>
               );
             })}
@@ -345,8 +393,12 @@ function App() {
         ) : (
           <div className="empty-collections">
             <BookOpen size={28} />
+
             <h3>No research collections yet</h3>
-            <p>Search for a topic above to create your first collection.</p>
+
+            <p>
+              Search for a topic above to create your first collection.
+            </p>
           </div>
         )}
       </section>
@@ -357,28 +409,43 @@ function App() {
           <div className="assistant-symbol">
             <Microscope size={25} />
           </div>
+
           <div>
-            <div className="section-eyebrow">ASK YOUR RESEARCH LIBRARY</div>
+            <div className="section-eyebrow">
+              ASK YOUR RESEARCH LIBRARY
+            </div>
+
             <h2>Research Assistant</h2>
-            <p>Ask questions and get answers grounded in academic papers.</p>
+
+            <p>
+              Ask questions and get answers grounded in academic papers.
+            </p>
           </div>
         </div>
 
         <div className="research-panel">
           <div className="selected-topic-bar">
-            <span className="selected-topic-label">SELECTED COLLECTION</span>
+            <span className="selected-topic-label">
+              SELECTED COLLECTION
+            </span>
+
             {selectedTopic ? (
               <span className="selected-topic-value">
                 <span className="status-dot"></span>
                 {selectedTopic}
               </span>
             ) : (
-              <span className="no-topic">Choose a collection to begin</span>
+              <span className="no-topic">
+                Choose a collection to begin
+              </span>
             )}
           </div>
 
           <form className="question-form" onSubmit={handleAsk}>
-            <label htmlFor="research-question">Your research question</label>
+            <label htmlFor="research-question">
+              Your research question
+            </label>
+
             <textarea
               id="research-question"
               value={question}
@@ -420,15 +487,25 @@ function App() {
         <section className="results-section">
           <div className="section-heading results-title">
             <div>
-              <div className="section-eyebrow">YOUR RESEARCH OUTPUT</div>
+              <div className="section-eyebrow">
+                YOUR RESEARCH OUTPUT
+              </div>
+
               <h2>Research Results</h2>
-              <p>AI-generated insights grounded in academic papers.</p>
+
+              <p>
+                AI-generated insights grounded in academic papers.
+              </p>
             </div>
           </div>
 
           <div className="result-tabs">
             <button
-              className={activeTab === "answer" ? "result-tab active" : "result-tab"}
+              className={
+                activeTab === "answer"
+                  ? "result-tab active"
+                  : "result-tab"
+              }
               onClick={() => setActiveTab("answer")}
             >
               <MessageSquareText size={17} />
@@ -436,7 +513,11 @@ function App() {
             </button>
 
             <button
-              className={activeTab === "sources" ? "result-tab active" : "result-tab"}
+              className={
+                activeTab === "sources"
+                  ? "result-tab active"
+                  : "result-tab"
+              }
               onClick={() => setActiveTab("sources")}
             >
               <FileText size={17} />
@@ -450,9 +531,12 @@ function App() {
                 <div className="answer-icon">
                   <Sparkles size={20} />
                 </div>
+
                 <div>
                   <h3>ResearchGPT Answer</h3>
-                  <p>Generated from your research collection</p>
+                  <p>
+                    Generated from your research collection
+                  </p>
                 </div>
               </div>
 
@@ -465,41 +549,59 @@ function App() {
           {activeTab === "sources" && (
             <div className="sources-list">
               {sources.length > 0 ? (
-                sources.map((source, index) => (
-                  <article className="source-card" key={source.paper_url || index}>
-                    <div className="source-number">
-                      {index + 1}
-                    </div>
+                sources.map((source, index) => {
+                  const paperUrl = source.url || source.paper_url;
 
-                    <div className="source-details">
-                      <h3>{source.title || "Untitled research paper"}</h3>
-                      <div className="source-meta">
-                        {source.published && (
-                          <span>
-                            <Clock3 size={14} />
-                            {source.published}
-                          </span>
-                        )}
-                        {source.section && <span>{source.section}</span>}
+                  return (
+                    <article
+                      className="source-card"
+                      key={source.paper_id || paperUrl || index}
+                    >
+                      <div className="source-number">
+                        {index + 1}
                       </div>
-                      {source.text && (
-                        <p>{source.text.slice(0, 450)}...</p>
-                      )}
-                      {source.paper_url && (
-                        <a
-                          href={source.paper_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="paper-link"
-                        >
-                          View research paper <ExternalLink size={14} />
-                        </a>
-                      )}
-                    </div>
-                  </article>
-                ))
+
+                      <div className="source-details">
+                        <h3>
+                          {source.title || "Untitled research paper"}
+                        </h3>
+
+                        <div className="source-meta">
+                          {source.published && (
+                            <span>
+                              <Clock3 size={14} />
+                              {source.published}
+                            </span>
+                          )}
+
+                          {source.section && (
+                            <span>{source.section}</span>
+                          )}
+                        </div>
+
+                        {source.text && (
+                          <p>{source.text.slice(0, 450)}...</p>
+                        )}
+
+                        {paperUrl && (
+                          <a
+                            href={paperUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="paper-link"
+                          >
+                            View research paper
+                            <ExternalLink size={14} />
+                          </a>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })
               ) : (
-                <p className="no-sources">No sources were returned.</p>
+                <p className="no-sources">
+                  No sources were returned.
+                </p>
               )}
             </div>
           )}
@@ -512,7 +614,10 @@ function App() {
           <BrainCircuit size={20} />
           ResearchGPT
         </div>
-        <p>Making academic research easier to explore and understand.</p>
+
+        <p>
+          Making academic research easier to explore and understand.
+        </p>
       </footer>
     </div>
   );

@@ -1,9 +1,12 @@
 
+import os
+import json
+
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-
-from pathlib import Path
 
 from app.paper_fetcher import run_pipeline
 from app.embeddings import build_vector_index
@@ -25,12 +28,22 @@ app = FastAPI(
 # CORS CONFIGURATION
 # --------------------------------------------------
 
+# Your public Vercel frontend URL will be added later
+# through the FRONTEND_URL environment variable.
+
+FRONTEND_URL = os.getenv("FRONTEND_URL", "").rstrip("/")
+
+ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+if FRONTEND_URL:
+    ALLOWED_ORIGINS.append(FRONTEND_URL)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -227,8 +240,6 @@ def get_topics():
 
         if not manifest_path.exists() or not index_path.exists():
             continue
-
-        import json
 
         try:
 

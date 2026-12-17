@@ -1,0 +1,12 @@
+
+pymupdf
+sentence-transformers
+faiss-cpu
+fastapi
+uvicorn[standard]
+python-dotenv
+arxiv
+tqdm
+rank-bm25
+google-genai
+numpy
