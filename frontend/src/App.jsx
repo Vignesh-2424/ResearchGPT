@@ -98,7 +98,7 @@ function App() {
         },
         body: JSON.stringify({
           topic: cleanTopic,
-          max_papers: 80,
+          max_papers: 20,
         }),
       });
 
