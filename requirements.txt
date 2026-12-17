@@ -1,12 +1,4 @@
-
-pymupdf
-sentence-transformers
-faiss-cpu
 fastapi
-uvicorn[standard]
-python-dotenv
-arxiv
-tqdm
-rank-bm25
+uvicorn
 google-genai
-numpy
+arxiv
