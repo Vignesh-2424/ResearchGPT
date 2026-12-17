@@ -2,6 +2,5 @@ venv/
 .venv/
 __pycache__/
 .git/
-frontend/
 data/
 .pytest_cache/
